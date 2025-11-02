@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Just Learn</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body {
+      background-color: #0d1117;
+      color: #e6edf3;
+      font-family: 'Inter', sans-serif;
+    }
+    .card {
+      background: #161b22;
+      border: 1px solid #30363d;
+      border-radius: 1rem;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(0,0,0,0.4);
+    }
+    .progress-bar {
+      height: 8px;
+      background: #238636;
+      border-radius: 999px;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col items-center p-6">
+
+  <header class="mb-8 text-center">
+    <h1 class="text-4xl font-bold text-blue-500">📘 Just Learn</h1>
+    <p class="text-gray-400 mt-2 text-lg">Your smart way to manage study & progress</p>
+  </header>
+
+  <!-- Add Subject -->
+  <div class="w-full max-w-xl card p-6 mb-8">
+    <h2 class="text-2xl font-semibold mb-4">Add a New Subject</h2>
+    <form id="subjectForm" class="space-y-3">
+      <input id="subjectName" type="text" placeholder="Subject name" class="w-full p-3 rounded-lg bg-[#0d1117] border border-gray-700 focus:ring focus:ring-blue-600 outline-none" required>
+      <textarea id="topicDetails" placeholder="Topic details..." class="w-full p-3 rounded-lg bg-[#0d1117] border border-gray-700 focus:ring focus:ring-blue-600 outline-none" required></textarea>
+      <input id="progress" type="number" min="0" max="100" placeholder="Progress %" class="w-full p-3 rounded-lg bg-[#0d1117] border border-gray-700 focus:ring focus:ring-blue-600 outline-none" required>
+      <button type="submit" class="w-full py-3 bg-blue-600 rounded-lg hover:bg-blue-700 font-semibold">Add Subject</button>
+    </form>
+  </div>
+
+  <!-- Subjects List -->
+  <div id="subjectList" class="w-full max-w-xl space-y-4"></div>
+
+  <!-- Study Timer -->
+  <div class="w-full max-w-xl card p-6 mt-8 text-center">
+    <h2 class="text-2xl font-semibold mb-3">⏳ Study Timer</h2>
+    <div id="timerDisplay" class="text-4xl font-bold mb-3 text-blue-400">00:00</div>
+    <div class="flex justify-center gap-3">
+      <button id="startTimer" class="bg-green-600 px-4 py-2 rounded-lg hover:bg-green-700">Start</button>
+      <button id="stopTimer" class="bg-red-600 px-4 py-2 rounded-lg hover:bg-red-700">Stop</button>
+      <button id="resetTimer" class="bg-gray-600 px-4 py-2 rounded-lg hover:bg-gray-700">Reset</button>
+    </div>
+  </div>
+
+  <footer class="mt-10 text-gray-500 text-sm">
+    Made with ❤️ by Just Learn
+  </footer>
+
+  <script>
+    const subjectForm = document.getElementById('subjectForm');
+    const subjectList = document.getElementById('subjectList');
+    const subjects = JSON.parse(localStorage.getItem('subjects') || '[]');
+
+    subjects.forEach(renderSubject);
+
+    subjectForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const subject = {
+        name: subjectForm.subjectName.value,
+        details: subjectForm.topicDetails.value,
+        progress: subjectForm.progress.value
+      };
+      subjects.push(subject);
+      localStorage.setItem('subjects', JSON.stringify(subjects));
+      renderSubject(subject);
+      subjectForm.reset();
+    });
+
+    function renderSubject(subject) {
+      const div = document.createElement('div');
+      div.className = 'card p-5';
+      div.innerHTML = `
+        <div class="flex justify-between items-center mb-2">
+          <h3 class="text-xl font-bold text-blue-400">${subject.name}</h3>
+          <span class="text-sm text-gray-400">${subject.progress}%</span>
+        </div>
+        <p class="text-gray-300 mb-3">${subject.details}</p>
+        <div class="w-full bg-gray-700 rounded-full">
+          <div class="progress-bar" style="width: ${subject.progress}%"></div>
+        </div>
+      `;
+      subjectList.appendChild(div);
+    }
+
+    // Timer logic
+    let seconds = 0, timer = null;
+    const display = document.getElementById('timerDisplay');
+    document.getElementById('startTimer').addEventListener('click', () => {
+      if (!timer) timer = setInterval(() => {
+        seconds++;
+        let m = String(Math.floor(seconds / 60)).padStart(2, '0');
+        let s = String(seconds % 60).padStart(2, '0');
+        display.textContent = `${m}:${s}`;
+      }, 1000);
+    });
+    document.getElementById('stopTimer').addEventListener('click', () => {
+      clearInterval(timer);
+      timer = null;
+    });
+    document.getElementById('resetTimer').addEventListener('click', () => {
+      clearInterval(timer);
+      timer = null;
+      seconds = 0;
+      display.textContent = '00:00';
+    });
+  </script>
+</body>
+</html>
